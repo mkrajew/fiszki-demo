@@ -1,0 +1,43 @@
+# CI: przy każdym Pull Requeście do main (i po każdym merge'u do main)
+# GitHub buduje aplikację i uruchamia testy w symulatorze iPhone'a.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# Gdy wypchniesz nowy commit do tego samego PR, poprzednie (już nieaktualne)
+# uruchomienie zostanie anulowane, żeby nie marnować minut.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build i testy
+    # Maszyna macOS od GitHuba z zainstalowanym Xcode 27.
+    runs-on: xcode-27
+    timeout-minutes: 30
+
+    steps:
+      - name: Pobierz kod z repo
+        uses: actions/checkout@v7
+
+      # Na maszynie jest kilka wersji Xcode; wybieramy tę samą co lokalnie (27.2).
+      - name: Wybierz Xcode 27.2
+        run: sudo xcode-select -s /Applications/Xcode_27.2.app
+
+      - name: Pokaż wersję Xcode
+        run: xcodebuild -version
+
+      # To samo co ⌘U w Xcode: zbuduj aplikację i uruchom wszystkie testy.
+      # CODE_SIGNING_ALLOWED=NO – w symulatorze nie potrzebujemy podpisu.
+      - name: Build i testy
+        run: |
+          xcodebuild test \
+            -project Fiszki.xcodeproj \
+            -scheme Fiszki \
+            -destination 'platform=iOS Simulator,name=iPhone 18 Pro,OS=27.2' \
+            CODE_SIGNING_ALLOWED=NO
