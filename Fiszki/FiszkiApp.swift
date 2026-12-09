@@ -6,12 +6,15 @@
 //
 
 import SwiftUI
+import SwiftData
 
 @main
 struct FiszkiApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ListaSlowekView()
         }
+        // Tworzy bazę danych dla słówek i udostępnia ją wszystkim ekranom.
+        .modelContainer(for: Slowko.self)
     }
 }
